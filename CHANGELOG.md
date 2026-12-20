@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - 01:58 CET 20-12-2026
 
 ### Added
 
@@ -10,3 +10,5 @@
 - `mcp ls`, `mcp add` and `mcp rm` manage stdio and streamable HTTP MCP servers across Claude Code, Codex, GitHub Copilot CLI, Cursor, Antigravity and Mistral Vibe. Direct edits preserve unrelated keys and save backups before atomic replacement.
 - `mcp install` installs and refreshes npm MCP packages into `~/.local` at their newest release.
 - Configuration loads from `$XDG_CONFIG_HOME/agent-parity/config.toml`, `--config` and `AGENT_PARITY_*` environment variables, defaulting to the local machine.
+
+[1.0.0]: https://github.com/MattFor/agent-parity/releases/tag/v1.0.0

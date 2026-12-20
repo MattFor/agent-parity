@@ -34,7 +34,7 @@ jobs:
             echo "::error file=pyproject.toml::pyproject.toml says ${pkg_v:-missing}, the tag says $v"
             exit 1
           fi
-          ls "dist/agent_parity-${v}-py3-none-any.whl" "dist/agent_parity-${v}.tar.gz"
+          ls "dist/agent_parity_cli-${v}-py3-none-any.whl" "dist/agent_parity_cli-${v}.tar.gz"
 
       - name: Release notes from the changelog
         run: |
@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: pypi
-      url: https://pypi.org/p/agent-parity
+      url: https://pypi.org/p/agent-parity-cli
     permissions:
       id-token: write
     steps:

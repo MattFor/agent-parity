@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agent-parity"
+name = "agent-parity-cli"
 version = "1.0.0"
 description = "Keep six coding-agent CLIs in step across machines: versions, updates and MCP server configs."
 readme = "README.md"

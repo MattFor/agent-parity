@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MattFor/agent-parity/actions/workflows/ci.yml/badge.svg)](https://github.com/MattFor/agent-parity/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/MattFor/agent-parity)](https://github.com/MattFor/agent-parity/releases)
-[![PyPI](https://img.shields.io/pypi/v/agent-parity)](https://pypi.org/project/agent-parity/)
+[![PyPI](https://img.shields.io/pypi/v/agent-parity-cli)](https://pypi.org/project/agent-parity-cli/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Keep six coding-agent CLIs in step across machines: versions, updates and MCP server configs.
@@ -37,10 +37,10 @@ Keep six coding-agent CLIs in step across machines: versions, updates and MCP se
 ## Install
 
 ```sh
-uv tool install agent-parity
+uv tool install agent-parity-cli
 ```
 
-`pipx install agent-parity` and `pip install agent-parity` work too.
+`pipx install agent-parity-cli` and `pip install agent-parity-cli` work too. The command is `agent-parity`.
 
 ## Usage
 

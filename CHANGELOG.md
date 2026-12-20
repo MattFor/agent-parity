@@ -4,7 +4,7 @@
 
 ### Added
 
-- Releases are on PyPI: `uv tool install agent-parity` or `pipx install agent-parity`.
+- Releases are on PyPI as `agent-parity-cli`: `uv tool install agent-parity-cli` or `pipx install agent-parity-cli`. The command stays `agent-parity`.
 
 ## [1.0.0] - 01:58 CET 20-12-2026
 

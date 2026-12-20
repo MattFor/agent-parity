@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.1] - 04:25 CET 20-12-2026
 
 ### Added
 
@@ -17,4 +17,5 @@
 - `mcp install` installs and refreshes npm MCP packages into `~/.local` at their newest release.
 - Configuration loads from `$XDG_CONFIG_HOME/agent-parity/config.toml`, `--config` and `AGENT_PARITY_*` environment variables, defaulting to the local machine.
 
+[1.0.1]: https://github.com/MattFor/agent-parity/releases/tag/v1.0.1
 [1.0.0]: https://github.com/MattFor/agent-parity/releases/tag/v1.0.0

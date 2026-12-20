@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a bug in agent-parity
+labels: [bug]
+
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Paste the command and its output.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `agent-parity --version` and `python3 --version`.
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Linux / macOS, installation method
+    validations:
+      required: true

@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement to agent-parity
+labels: [enhancement]
+
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe what you want to accomplish.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Show an example command line or config block.
+      render: toml
+    validations:
+      required: true

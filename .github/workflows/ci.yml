@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and type-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+
+      - name: Install tooling
+        run: python -m pip install ruff==0.16.5 basedpyright==1.40.2 pytest -e .
+
+      - name: Ruff
+        run: |
+          ruff check --output-format=github .
+          ruff format --check .
+
+      - name: Basedpyright
+        run: basedpyright
+
+      - name: Prettier
+        run: npx --yes prettier@3.9.6 --check .
+
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: python -m pip install pytest -e .
+
+      - name: Pytest
+        run: python -m pytest
+
+      - name: Smoke test CLI
+        run: |
+          agent-parity --help > /dev/null
+          agent-parity --version
+
+  package:
+    name: Build and smoke-test package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Check package metadata
+        run: uvx twine check --strict dist/*
+
+      - name: Smoke test built wheel on Python 3.11 and 3.14
+        run: |
+          for python in 3.11 3.14; do
+            uv run --isolated --no-project --python "$python" --with dist/*.whl agent-parity --help > /dev/null
+            uv run --isolated --no-project --python "$python" --with dist/*.whl agent-parity --version
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/*

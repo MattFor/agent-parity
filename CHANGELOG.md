@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Releases are on PyPI: `uv tool install agent-parity` or `pipx install agent-parity`.
+
 ## [1.0.0] - 01:58 CET 20-12-2026
 
 ### Added

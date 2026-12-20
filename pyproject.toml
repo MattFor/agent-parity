@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-parity"
+version = "1.0.0"
+description = "Keep six coding-agent CLIs in step across machines: versions, updates and MCP server configs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "MattFor" }]
+keywords = ["cli", "mcp", "coding-agents", "configuration", "ssh", "devtools"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Natural Language :: English",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS :: MacOS X",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Topic :: Software Development",
+  "Topic :: System :: Systems Administration",
+  "Topic :: Utilities",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/MattFor/agent-parity"
+Source = "https://github.com/MattFor/agent-parity"
+Mirror = "https://codeberg.org/MattFor/agent-parity"
+Issues = "https://github.com/MattFor/agent-parity/issues"
+Changelog = "https://github.com/MattFor/agent-parity/blob/master/CHANGELOG.md"
+
+[project.scripts]
+agent-parity = "agent_parity.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_parity"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "CHANGELOG.md", "LICENSE", "README.md", "pyproject.toml"]
+
+[dependency-groups]
+dev = ["ruff", "basedpyright", "pytest>=8"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.format]
+indent-style = "tab"
+quote-style = "preserve"
+skip-magic-trailing-comma = false
+docstring-code-format = false
+
+[tool.ruff.lint]
+select = [
+  "E4",
+  "E7",
+  "E9",
+  "F",
+  "B",
+  "C4",
+  "PIE",
+  "SIM",
+  "UP",
+  "ARG",
+  "PLE",
+  "PLW",
+  "FURB",
+  "RUF",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+
+[tool.basedpyright]
+include = ["src", "tests"]
+exclude = ["**/__pycache__", ".venv", "build", "dist"]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"

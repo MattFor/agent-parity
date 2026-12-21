@@ -321,3 +321,72 @@ def test_add_and_remove_from_blank_config_dirs(isolated_home: Path) -> None:
 	assert mcp_set(cfg, 'solo', stream=io.StringIO()) is True
 	for agent_id in ('claude', 'codex', 'copilot', 'cursor', 'agy', 'vibe'):
 		assert read_servers(agents[agent_id]) == set(), agent_id
+
+
+def test_two_runs_in_one_second_keep_the_original_backup(isolated_home: Path) -> None:
+	populate_all_agents(isolated_home)
+	cfg, _ = _agent_map(isolated_home)
+	original = (isolated_home / '.codex/config.toml').read_text(encoding='utf-8')
+	mcp_set(cfg, 'old', stream=io.StringIO())
+	mcp_set(cfg, 'docs', 'docs-mcp', stream=io.StringIO())
+	backups = list(cfg.mcp.state_dir.rglob('codex-config.toml'))
+	assert len(backups) == 2
+	assert original in [b.read_text(encoding='utf-8') for b in backups]
+	assert all(stat.S_IMODE(b.parent.stat().st_mode) == 0o700 for b in backups)
+
+
+def test_symlinked_config_stays_a_symlink(isolated_home: Path) -> None:
+	populate_all_agents(isolated_home)
+	cfg, _ = _agent_map(isolated_home)
+	link = isolated_home / '.codex/config.toml'
+	real = isolated_home / 'dotfiles/codex.toml'
+	real.parent.mkdir()
+	link.rename(real)
+	link.symlink_to(real)
+	mcp_set(cfg, 'docs', 'docs-mcp', stream=io.StringIO())
+	assert link.is_symlink()
+	assert '[mcp_servers.docs]' in real.read_text(encoding='utf-8')
+
+
+@pytest.mark.parametrize(
+	('rel', 'text'),
+	[
+		('.vibe/config.toml', 'mcp_servers = []\n'),
+		('.copilot/mcp-config.json', '{ // comment\n}'),
+		('.codex/config.toml', '[mcp_servers]\ndocs = { command = "x" }\n'),
+	],
+)
+def test_config_that_cannot_be_edited_changes_nothing(
+	isolated_home: Path, monkeypatch: pytest.MonkeyPatch, rel: str, text: str
+) -> None:
+	populate_all_agents(isolated_home)
+	log = isolated_home / 'claude.log'
+	write_executable(isolated_home / 'bin/claude', f'#!/bin/sh\necho "$@" >> "{log}"\n')
+	monkeypatch.setenv('PATH', f'{isolated_home}/bin:/usr/bin:/bin')
+	cfg, agents = _agent_map(isolated_home, claude_use_cli=True)
+	(isolated_home / rel).write_text(text, encoding='utf-8')
+	before = {a.id: a.config_path.read_text(encoding='utf-8') for a in agents.values()}
+	for target in ('docs-mcp', None):
+		with pytest.raises(McpError, match='nothing was changed'):
+			mcp_set(cfg, 'docs', target, stream=io.StringIO())
+	assert {a.id: a.config_path.read_text(encoding='utf-8') for a in agents.values()} == before
+	assert not log.exists()
+
+
+def test_failed_claude_add_keeps_a_backup(isolated_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	populate_all_agents(isolated_home)
+	write_executable(isolated_home / 'bin/claude', '#!/bin/sh\n[ "$2" = add ] && echo boom >&2 && exit 1\nexit 0\n')
+	monkeypatch.setenv('PATH', f'{isolated_home}/bin:/usr/bin:/bin')
+	cfg, _ = _agent_map(isolated_home, claude_use_cli=True)
+	with pytest.raises(McpError, match=r'boom .*before this run'):
+		mcp_set(cfg, 'old', 'new-bin', stream=io.StringIO())
+	(backup,) = cfg.mcp.state_dir.rglob('claude-claude.json')
+	assert 'old-bin' in backup.read_text(encoding='utf-8')
+	assert 'old-bin' in (isolated_home / '.codex/config.toml').read_text(encoding='utf-8')
+
+
+def test_comment_above_the_next_table_survives_a_removal() -> None:
+	codex = '# server\n[mcp_servers.old]\ncommand = "c"\n\n# note about b\n[b]\nx = 1\n'
+	assert edit_toml('codex_toml', codex, 'old', None, ()) == '# note about b\n[b]\nx = 1\n'
+	vibe = '# server\n[[mcp_servers]]\nname = "old"\n\n# note about b\n[b]\nx = 1\n'
+	assert edit_toml('vibe_toml', vibe, 'old', None, ()) == '# note about b\n[b]\nx = 1\n'

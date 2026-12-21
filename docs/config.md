@@ -150,7 +150,9 @@ Valid agent IDs are `claude`, `codex`, `copilot`, `cursor`, `agy` and `vibe`.
 - Antigravity (`~/.gemini/config/mcp_config.json`): stdio entries store `command` and `args`. Remote entries store `serverUrl`.
 - Mistral Vibe (`~/.vibe/config.toml`): uses `[[mcp_servers]]` tables with `transport = "stdio"` or `transport = "streamable-http"` plus `auth = { type = "oauth", scopes = [] }`. Convert an inline `mcp_servers = [...]` array to `[[mcp_servers]]` tables before editing.
 
-Direct edits parse and validate the new JSON or TOML before writing. Each write backs up the prior file under `$XDG_STATE_HOME/agent-parity/<timestamp>/`, keeps its file mode and replaces the target atomically.
+Every new JSON or TOML text is built and validated before the first write, so a config that cannot be edited stops the run with nothing changed. Each write backs up the prior file under `$XDG_STATE_HOME/agent-parity/<timestamp>/`, keeps its file mode and replaces the target atomically. A config that is a symlink stays one.
+
+`mcp add` with a name that exists replaces the whole entry: `env`, headers and per-tool settings are not carried over. The old entry is in the backup.
 
 ## Probing loaded instructions
 

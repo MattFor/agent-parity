@@ -378,7 +378,7 @@ def mcp_set(
 
 
 def discover_installed_npm_packages(prefix: Path) -> list[str]:
-	"""List npm package names installed under `<prefix>/lib/node_modules`."""
+	"""List npm package names installed under `<prefix>/lib/node_modules`, without `npm link` checkouts."""
 	lib = prefix / 'lib' / 'node_modules'
 	if not lib.is_dir():
 		return []
@@ -388,9 +388,10 @@ def discover_installed_npm_packages(prefix: Path) -> list[str]:
 			continue
 		if entry.name.startswith('@') and entry.is_dir():
 			for sub in sorted(entry.iterdir()):
-				if not sub.name.startswith('.'):
+				if not sub.name.startswith('.') and not sub.is_symlink():
 					found.append(f'{entry.name}/{sub.name}')
-		else:
+		elif not entry.is_symlink():
+			# A linked local package must not be replaced by whatever the registry holds under its name.
 			found.append(entry.name)
 	return found
 

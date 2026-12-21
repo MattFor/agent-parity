@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- `status` shows `error` for an agent that is on `PATH` but prints no version. Before, it showed `-`, the same as for a missing agent.
+- `mcp rm` stops with a message when a Codex server is defined inline, outside a `[mcp_servers.NAME]` table. Before, it changed nothing and reported success.
+- A server name cannot start with `-`.
+
+### Fixed
+
+- `mcp add` and `mcp rm` check every config before the first write. One that cannot be edited leaves all of them unchanged.
+- Two edits in one second no longer overwrite the first backup. `~/.claude.json` is backed up before a change through the Claude CLI.
+- A config that is a symlink, as in a dotfiles repo, stays a symlink.
+- A comment above the next TOML table stays when a server is removed.
+- `update` runs all its steps when a tool reads standard input.
+- `mcp install` and `update` leave packages linked with `npm link` alone.
+- A `rules.check_command` that does not exist gives a message, not a traceback.
+
 ## [1.0.1] - 04:25 CET 20-12-2026
 
 ### Added

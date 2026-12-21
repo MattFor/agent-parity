@@ -109,6 +109,21 @@ def test_multi_host_status_detects_mismatch_and_unreachable(
 	assert 'unreachable' in buf.getvalue()
 
 
+def test_status_tells_a_broken_agent_from_a_missing_one(isolated_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	stub_bin = isolated_home / 'stubbin'
+	write_executable(stub_bin / 'codex', '#!/bin/sh\necho "cannot start" >&2\nexit 1\n')
+	monkeypatch.setenv('PATH', f'{stub_bin}:/usr/bin:/bin')
+	cfg_file = isolated_home / '.config' / 'agent-parity' / 'config.toml'
+	cfg_file.parent.mkdir(parents=True)
+	cfg_file.write_text('shell_init = ""\n[rules]\ncheck_command = ["no-such-command"]\n', encoding='utf-8')
+
+	buf = io.StringIO()
+	with pytest.raises(ConfigError, match='no-such-command'):
+		run_status(load_config(home=isolated_home), stream=buf)
+	row = next(line.split() for line in buf.getvalue().splitlines() if line.split()[0] == 'local')
+	assert row == ['local', '-', 'error', '-', '-', '-', '-']
+
+
 def test_update_runs_tools_self_updaters_and_extra_commands(
 	isolated_home: Path,
 	monkeypatch: pytest.MonkeyPatch,
@@ -116,7 +131,8 @@ def test_update_runs_tools_self_updaters_and_extra_commands(
 	stub_bin = isolated_home / 'stubbin'
 	_make_stub_agents(stub_bin, {'claude': '2.1.12', 'agy': '1.18.0'})
 	write_executable(stub_bin / 'npm', '#!/bin/sh\necho "npm $*" >> "$HOME/update.log"\n')
-	write_executable(stub_bin / 'uv', '#!/bin/sh\necho "uv $*" >> "$HOME/update.log"\n')
+	# Reads stdin, as some CLIs do: the script itself must not be there to read.
+	write_executable(stub_bin / 'uv', '#!/bin/sh\ncat > /dev/null\necho "uv $*" >> "$HOME/update.log"\n')
 	monkeypatch.setenv('PATH', f'{stub_bin}:/usr/bin:/bin')
 
 	cfg_file = isolated_home / '.config' / 'agent-parity' / 'config.toml'

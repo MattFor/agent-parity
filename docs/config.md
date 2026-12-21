@@ -2,6 +2,8 @@
 
 Without a configuration file, `agent-parity` inspects and updates the local machine only.
 
+In the `status` table, `-` means that the agent is not on that host's `PATH`. `error` means that it is there but printed no version.
+
 ## Configuration file
 
 `agent-parity` loads its TOML file from the first matching path:

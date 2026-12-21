@@ -294,7 +294,9 @@ def test_mcp_install_and_refresh(isolated_home: Path, monkeypatch: pytest.Monkey
 	assert 'example-mcp@2.3.4' in out.getvalue()
 	assert '@acme/tools-mcp@2.3.4' in out.getvalue()
 
-	# Refresh existing packages.
+	# Refresh existing packages, but not a linked local one.
+	(isolated_home / 'src').mkdir()
+	(isolated_home / '.local/lib/node_modules/linked-mcp').symlink_to(isolated_home / 'src')
 	assert mcp_install(cfg, (), stream=io.StringIO()) == 0
 
 	prefix = isolated_home / '.local'

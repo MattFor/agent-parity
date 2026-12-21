@@ -53,9 +53,10 @@ def run_host_script(
 		raise ConfigError(f'host {host.name!r} has neither ssh nor command configured')
 
 	try:
+		# Grouped, so bash reads all of it before it runs any: a command that reads stdin cannot eat the lines below it.
 		res = subprocess.run(
 			argv,
-			input=script,
+			input=f'{{\n{script}\n}} </dev/null\n',
 			capture_output=True,
 			text=True,
 			timeout=timeout,
@@ -102,7 +103,7 @@ def build_versions_script(config: Config, host: HostConfig) -> str:
 		'		_out=$("$_b" --version 2>&1 || true)\n'
 		'	fi\n'
 		'	_v=$(printf "%s\\n" "$_out" | grep -oE \'[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?\' | head -1)\n'
-		'	printf "%s %s\\n" "$_b" "${_v:--}"\n'
+		'	printf "%s %s\\n" "$_b" "${_v:-error}"\n'
 		'done\n'
 	)
 
@@ -217,7 +218,10 @@ def run_status(config: Config, host_names: Sequence[str] = (), *, stream: TextIO
 	rules_ok = True
 
 	if config.rules.check_command:
-		res = subprocess.run(list(config.rules.check_command), capture_output=True, text=True, check=False)
+		try:
+			res = subprocess.run(list(config.rules.check_command), capture_output=True, text=True, check=False)
+		except OSError as exc:
+			raise ConfigError(f'rules.check_command failed to start: {exc}') from exc
 		if res.returncode == 0:
 			print('rules: ok', file=out_stream)
 		else:

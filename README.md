@@ -7,7 +7,7 @@
 
 Keep six coding-agent CLIs in step across machines: versions, updates and MCP server configs.
 
-![Terminal output of agent-parity status, mcp add and mcp ls across a workstation and a server with sample configs](docs/images/session.png)
+![Four terminals: agent-parity status finds two old CLIs on three machines, update aligns them, mcp add registers a server in all six agents, and two of the configs it wrote](docs/images/showcase.png)
 
 ## Features
 

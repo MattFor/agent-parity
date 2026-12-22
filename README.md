@@ -7,7 +7,7 @@
 
 Keep six coding-agent CLIs in step across machines: versions, updates and MCP server configs.
 
-![Four terminals: agent-parity status finds two old CLIs on three machines, update aligns them, mcp add registers a server in all six agents, and two of the configs it wrote](docs/images/showcase.png)
+![Four terminals: agent-parity status finds two old CLIs on three machines, update aligns them, mcp add registers a server in all six agents, and two of the configs it wrote](https://raw.githubusercontent.com/MattFor/agent-parity/master/docs/images/showcase.png)
 
 ## Features
 
